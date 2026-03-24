@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}{% if review %}Edit{% else %}Add{% endif %} Performance Review{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{% if review %}Edit{% else %}Add{% endif %} Performance Review</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="employee_id">Employee *</label>
+                                    <select class="form-control" id="employee_id" name="employee_id" required {% if review %}disabled{% endif %}>
+                                        {% for employee in employees %}
+                                        <option value="{{ employee.id }}" {% if review and review.employee_id == employee.id %}selected{% endif %}>
+                                            {{ employee.full_name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    {% if review %}
+                                    <input type="hidden" name="employee_id" value="{{ review.employee_id }}">
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="review_type">Review Type *</label>
+                                    <select class="form-control" id="review_type" name="review_type" required>
+                                        <option value="annual" {% if review and review.review_type == 'annual' %}selected{% endif %}>Annual</option>
+                                        <option value="quarterly" {% if review and review.review_type == 'quarterly' %}selected{% endif %}>Quarterly</option>
+                                        <option value="probation" {% if review and review.review_type == 'probation' %}selected{% endif %}>Probation</option>
+                                        <option value="project" {% if review and review.review_type == 'project' %}selected{% endif %}>Project</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="period_start">Review Period Start *</label>
+                                    <input type="date" class="form-control" id="period_start" name="period_start" value="{{ review.review_period_start.isoformat() if review else '' }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="period_end">Review Period End *</label>
+                                    <input type="date" class="form-control" id="period_end" name="period_end" value="{{ review.review_period_end.isoformat() if review else '' }}" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="overall_rating">Overall Rating (1-5)</label>
+                            <input type="number" min="1" max="5" step="0.1" class="form-control" id="overall_rating" name="overall_rating" value="{{ review.overall_rating if review else '' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="strengths">Strengths</label>
+                            <textarea class="form-control" id="strengths" name="strengths" rows="3">{{ review.strengths if review else '' }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="areas_for_improvement">Areas for Improvement</label>
+                            <textarea class="form-control" id="areas_for_improvement" name="areas_for_improvement" rows="3">{{ review.areas_for_improvement if review else '' }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="goals_achieved">Goals Achieved</label>
+                            <textarea class="form-control" id="goals_achieved" name="goals_achieved" rows="3">{{ review.goals_achieved if review else '' }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="development_plan">Development Plan</label>
+                            <textarea class="form-control" id="development_plan" name="development_plan" rows="3">{{ review.development_plan if review else '' }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reviewer_comments">Reviewer Comments</label>
+                            <textarea class="form-control" id="reviewer_comments" name="reviewer_comments" rows="3">{{ review.reviewer_comments if review else '' }}</textarea>
+                        </div>
+
+                        {% if review and (current_user.id == review.employee_id or current_user.role in ['admin', 'hr']) %}
+                        <div class="form-group">
+                            <label for="employee_comments">Employee Comments</label>
+                            <textarea class="form-control" id="employee_comments" name="employee_comments" rows="3">{{ review.employee_comments if review else '' }}</textarea>
+                        </div>
+                        {% endif %}
+
+                        <div class="form-group">
+                            <label for="status">Status</label>
+                            <select class="form-control" id="status" name="status">
+                                <option value="draft" {% if review and review.status == 'draft' %}selected{% endif %}>Draft</option>
+                                <option value="submitted" {% if review and review.status == 'submitted' %}selected{% endif %}>Submitted</option>
+                                <option value="reviewed" {% if review and review.status == 'reviewed' %}selected{% endif %}>Reviewed</option>
+                                <option value="completed" {% if review and review.status == 'completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">{% if review %}Update{% else %}Create{% endif %} Review</button>
+                            <a href="{{ url_for('performance_reviews') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

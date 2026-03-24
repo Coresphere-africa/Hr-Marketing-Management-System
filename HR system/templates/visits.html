@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Visit Records</h1>
+<div class="row mb-3">
+  <div class="col-md-6">
+    <a class="btn btn-primary" href="{{ url_for('visit_add') }}">Log Visit</a>
+  </div>
+  <div class="col-md-6 text-end">
+    <div class="btn-group" role="group">
+      <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#exportModal">
+        <i class="fas fa-file-pdf"></i> Export PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Export Modal -->
+<div class="modal fade" id="exportModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Export Visits Report</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form id="exportForm">
+          <div class="mb-3">
+            <label for="start_date" class="form-label">Start Date</label>
+            <input type="date" class="form-control" id="start_date" name="start_date">
+          </div>
+          <div class="mb-3">
+            <label for="end_date" class="form-label">End Date</label>
+            <input type="date" class="form-control" id="end_date" name="end_date">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <a id="exportBtn" href="#" class="btn btn-primary" target="_blank">
+          <i class="fas fa-file-pdf"></i> Export PDF
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+<table class="table table-striped">
+  <thead>
+    <tr><th>Date</th><th>Agent</th><th>Area</th><th>Client</th><th>Outcome</th><th>Leads</th><th>Sales</th><th>Duration</th><th>Status</th><th>Alerts</th></tr>
+  </thead>
+  <tbody>
+    {% for v in visits %}
+      <tr>
+        <td>{{ v.planned_date }}</td>
+        <td>{{ v.employee.full_name }}</td>
+        <td>{{ v.area.name if v.area else '-' }}</td>
+        <td>{{ v.client_name }}</td>
+        <td>{{ v.outcome }}</td>
+        <td>{{ v.leads }}</td>
+        <td>{{ '%.2f'|format(v.sales_value) }}</td>
+        <td>{{ v.duration_minutes()|round(1) if v.duration_minutes() else '-' }}</td>
+        <td>{{ 'Approved' if v.approved else 'Pending' }}</td>
+        <td>{% for alert in visit_alerts[v.id] %}<span class="badge bg-warning text-dark">{{ alert }}</span>{% endfor %}</td>
+      </tr>
+      {% else %}
+        <tr><td colspan="10">No visits booked yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<script>
+document.getElementById('exportModal').addEventListener('show.bs.modal', function () {
+  // Set default dates (last 30 days)
+  const today = new Date();
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(today.getDate() - 30);
+
+  document.getElementById('start_date').value = thirtyDaysAgo.toISOString().split('T')[0];
+  document.getElementById('end_date').value = today.toISOString().split('T')[0];
+});
+
+document.getElementById('exportBtn').addEventListener('click', function(e) {
+  e.preventDefault();
+  const startDate = document.getElementById('start_date').value;
+  const endDate = document.getElementById('end_date').value;
+
+  const url = new URL('{{ url_for("export_visits_pdf", _external=True) }}');
+  if (startDate) url.searchParams.set('start_date', startDate);
+  if (endDate) url.searchParams.set('end_date', endDate);
+
+  this.href = url.toString();
+  this.click();
+});
+</script>
+{% endblock %}

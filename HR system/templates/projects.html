@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Projects{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Project Management</h3>
+                    <div class="card-tools">
+                        {% if current_user.role in ['admin', 'hr', 'supervisor'] %}
+                        <a href="{{ url_for('project_add') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Add Project
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('time_tracking') }}" class="btn btn-info btn-sm">
+                            <i class="fas fa-clock"></i> Time Tracking
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Project Name</th>
+                                    <th>Client</th>
+                                    <th>Manager</th>
+                                    <th>Status</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Budget</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for project in projects %}
+                                <tr>
+                                    <td>{{ project.name }}</td>
+                                    <td>{{ project.client_name or 'N/A' }}</td>
+                                    <td>{{ project.manager.username if project.manager else 'Unassigned' }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if project.status == 'completed' else 'primary' if project.status == 'active' else 'secondary' }}">
+                                            {{ project.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ project.start_date.strftime('%b %d, %Y') if project.start_date else 'N/A' }}</td>
+                                    <td>{{ project.end_date.strftime('%b %d, %Y') if project.end_date else 'N/A' }}</td>
+                                    <td>
+                                        {% if project.budget %}
+                                            ${{ "%.2f"|format(project.budget) }}
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if current_user.role in ['admin', 'hr'] or project.manager_id == current_user.id %}
+                                        <a href="{{ url_for('project_edit', project_id=project.id) }}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

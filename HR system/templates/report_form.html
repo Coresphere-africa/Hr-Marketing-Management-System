@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Submit Activity Report</h1>
+<form method="post">
+  <div class="row">
+    <div class="col-md-6"><label class="form-label">Employee</label><select name="employee_id" class="form-select" required>{% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label">Date</label><input type="date" name="date" class="form-control" value="{{ now().date() }}" required></div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-md-6"><label class="form-label">Area</label><select name="area_id" class="form-select"><option value="">-- None --</option>{% for a in areas %}<option value="{{ a.id }}">{{ a.name }} ({{ a.city }})</option>{% endfor %}</select></div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-md-6"><label class="form-label">Area</label><input name="area" class="form-control" required></div>
+    <div class="col-md-6"><label class="form-label">Businesses Visited</label><input type="number" name="businesses_visited" class="form-control" value="0" min="0" required></div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-md-3"><label class="form-label">Website Pitches</label><input type="number" name="website_pitches" class="form-control" value="0" min="0"></div>
+    <div class="col-md-3"><label class="form-label">POS Pitches</label><input type="number" name="pos_pitches" class="form-control" value="0" min="0"></div>
+    <div class="col-md-3"><label class="form-label">Hotel Pitches</label><input type="number" name="hotel_pitches" class="form-control" value="0" min="0"></div>
+    <div class="col-md-3"><label class="form-label">Digital Pitches</label><input type="number" name="digital_pitches" class="form-control" value="0" min="0"></div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-md-4"><label class="form-label">Leads Generated</label><input type="number" name="leads_generated" class="form-control" value="0" min="0"></div>
+    <div class="col-md-4"><label class="form-label">Meetings Booked</label><input type="number" name="meetings_booked" class="form-control" value="0" min="0"></div>
+    <div class="col-md-4"><label class="form-label">Installations Scheduled</label><input type="number" name="installations_scheduled" class="form-control" value="0" min="0"></div>
+  </div>
+  <div class="mt-2"><label class="form-label">Feedback</label><textarea name="feedback" class="form-control"></textarea></div>
+  <div class="mt-2"><label class="form-label">Notes</label><textarea name="notes" class="form-control"></textarea></div>
+  <div class="mt-3"><button class="btn btn-primary" type="submit">Submit Report</button><a class="btn btn-secondary" href="{{ url_for('reports_list') }}">Cancel</a></div>
+</form>
+{% endblock %}

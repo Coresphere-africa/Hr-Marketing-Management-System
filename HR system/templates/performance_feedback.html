@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}360-Degree Feedback{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">360-Degree Feedback</h3>
+                    <div class="card-tools">
+                        <a href="{{ url_for('performance_feedback_give', employee_id=current_user.id) }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Give Feedback
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Reviewer</th>
+                                    <th>Relationship</th>
+                                    <th>Communication</th>
+                                    <th>Teamwork</th>
+                                    <th>Leadership</th>
+                                    <th>Technical</th>
+                                    <th>Status</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for feedback in feedback %}
+                                <tr>
+                                    <td>{{ feedback.employee.full_name }}</td>
+                                    <td>
+                                        {% if feedback.is_anonymous %}
+                                            <em>Anonymous</em>
+                                        {% else %}
+                                            {{ feedback.reviewer.username }}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ feedback.relationship_type|title }}</td>
+                                    <td>
+                                        {% if feedback.communication_rating %}
+                                            <span class="badge badge-info">{{ feedback.communication_rating }}/5</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if feedback.teamwork_rating %}
+                                            <span class="badge badge-info">{{ feedback.teamwork_rating }}/5</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if feedback.leadership_rating %}
+                                            <span class="badge badge-info">{{ feedback.leadership_rating }}/5</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if feedback.technical_skills_rating %}
+                                            <span class="badge badge-info">{{ feedback.technical_skills_rating }}/5</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if feedback.status == 'submitted' else 'warning' }}">
+                                            {{ feedback.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ feedback.submitted_at.strftime('%b %d, %Y') if feedback.submitted_at else 'N/A' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

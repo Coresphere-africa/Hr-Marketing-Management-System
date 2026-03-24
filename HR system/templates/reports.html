@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Activity Reports</h1>
+<div class="row mb-3">
+  <div class="col-md-6">
+    <a class="btn btn-primary" href="{{ url_for('report_add') }}">Submit Report</a>
+  </div>
+  <div class="col-md-6 text-end">
+    <div class="btn-group" role="group">
+      <a class="btn btn-outline-secondary" href="{{ url_for('export_employees_pdf') }}" target="_blank">
+        <i class="fas fa-file-pdf"></i> Export Employees (PDF)
+      </a>
+    </div>
+  </div>
+</div>
+
+<table class="table table-striped">
+  <thead>
+    <tr><th>Date</th><th>Employee</th><th>Area</th><th>Businesses</th><th>Leads</th><th>Meetings</th><th>Installations</th><th>Feedback</th></tr>
+  </thead>
+  <tbody>
+    {% for r in reports %}
+      <tr>
+        <td>{{ r.date }}</td>
+        <td>{{ r.employee.full_name }}</td>
+         <td>{{ r.area.name if r.area else r.area }}</td>
+        <td>{{ r.businesses_visited }}</td>
+        <td>{{ r.leads_generated }}</td>
+        <td>{{ r.meetings_booked }}</td>
+        <td>{{ r.installations_scheduled }}</td>
+        <td>{{ r.feedback|default('-') }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8">No reports yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

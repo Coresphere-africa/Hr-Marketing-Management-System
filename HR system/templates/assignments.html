@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Assignments</h1>
+<a class="btn btn-primary mb-3" href="{{ url_for('assignment_add') }}">Assign Employee</a>
+<table class="table table-striped">
+  <thead>
+    <tr><th>Employee</th><th>Area</th><th>Target</th><th>Date</th></tr>
+  </thead>
+  <tbody>
+    {% for a in assignments %}
+      <tr>
+        <td>{{ a.employee.full_name }}</td>
+        <td>{{ a.area.name }}</td>
+        <td>{{ a.target_description or '-' }}</td>
+        <td>{{ a.assigned_date }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="4">No assignments yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

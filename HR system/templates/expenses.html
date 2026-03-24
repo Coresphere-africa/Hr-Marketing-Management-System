@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Expenses{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Expense Management</h3>
+                    <div class="card-tools">
+                        <a href="{{ url_for('expense_add') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Add Expense
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Amount</th>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Receipt</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for expense in expenses %}
+                                <tr>
+                                    <td>{{ expense.employee.full_name }}</td>
+                                    <td>{{ expense.category|title }}</td>
+                                    <td>{{ expense.description }}</td>
+                                    <td>{{ expense.currency }} {{ "%.2f"|format(expense.amount) }}</td>
+                                    <td>{{ expense.expense_date.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if expense.status == 'approved' else 'warning' if expense.status == 'pending' else 'danger' }}">
+                                            {{ expense.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if expense.receipt_path %}
+                                            <a href="{{ url_for('static', filename=expense.receipt_path) }}" target="_blank" class="btn btn-sm btn-info">
+                                                <i class="fas fa-file"></i> View
+                                            </a>
+                                        {% else %}
+                                            <span class="text-muted">No receipt</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if expense.status == 'pending' and current_user.role in ['admin', 'hr', 'supervisor'] %}
+                                        <form method="POST" action="{{ url_for('expense_approve', expense_id=expense.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-success" title="Approve">
+                                                <i class="fas fa-check"></i>
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('expense_reject', expense_id=expense.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger" title="Reject" onclick="return confirm('Are you sure you want to reject this expense?')">
+                                                <i class="fas fa-times"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        {% if current_user.id == expense.employee_id or current_user.role in ['admin', 'hr'] %}
+                                        <a href="{{ url_for('expense_edit', expense_id=expense.id) }}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

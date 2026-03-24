@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Meetings & Installations</h1>
+<a class="btn btn-primary mb-3" href="{{ url_for('meeting_add') }}">Schedule Meeting</a>
+<table class="table table-striped">
+  <thead>
+    <tr><th>Date/Time</th><th>Client</th><th>Business</th><th>Location</th><th>Assigned</th><th>Status</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for m in meetings %}
+      <tr>
+        <td>{{ m.date_time }}</td>
+        <td>{{ m.client_name }}</td>
+        <td>{{ m.business_name }}</td>
+        <td>{{ m.location }}</td>
+        <td>{{ m.assigned_staff.full_name }}</td>
+        <td>{{ m.status }}</td>
+        <td>
+          <form class="d-inline" action="{{ url_for('meeting_update_status', meeting_id=m.id) }}" method="post">
+            <select name="status" class="form-select form-select-sm d-inline w-auto">
+              <option {% if m.status=='Pending' %}selected{% endif %}>Pending</option>
+              <option {% if m.status=='Completed' %}selected{% endif %}>Completed</option>
+              <option {% if m.status=='Cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+            <button class="btn btn-sm btn-success" type="submit">Update</button>
+          </form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="7">No meetings yet</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

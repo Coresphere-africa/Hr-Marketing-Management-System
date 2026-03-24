@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Time Tracking{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Time Tracking Dashboard</h3>
+                    <div class="card-tools">
+                        <a href="{{ url_for('projects_list') }}" class="btn btn-info btn-sm">
+                            <i class="fas fa-project-diagram"></i> Projects
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Quick Start/Stop -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h5>Quick Time Entry</h5>
+                                    <form method="POST" action="{{ url_for('time_tracking_start') }}">
+                                        <div class="form-group">
+                                            <label for="task_description">Task Description</label>
+                                            <input type="text" class="form-control" id="task_description" name="task_description" required>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="project_id">Project (Optional)</label>
+                                                    <select class="form-control" id="project_id" name="project_id">
+                                                        <option value="">No Project</option>
+                                                        {% for project in projects %}
+                                                        <option value="{{ project.id }}">{{ project.name }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <div class="form-group">
+                                                    <label for="category">Category</label>
+                                                    <select class="form-control" id="category" name="category">
+                                                        <option value="work">Work</option>
+                                                        <option value="meeting">Meeting</option>
+                                                        <option value="training">Training</option>
+                                                        <option value="break">Break</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="billable" name="billable" value="on">
+                                            <label class="form-check-label" for="billable">
+                                                Billable
+                                            </label>
+                                        </div>
+                                        <button type="submit" class="btn btn-success btn-block">
+                                            <i class="fas fa-play"></i> Start Tracking
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5>Today's Summary</h5>
+                                    <div class="row text-center">
+                                        <div class="col-6">
+                                            <h3 class="text-primary">{{ "%.1f"|format(today_hours) }}</h3>
+                                            <small class="text-muted">Hours Today</small>
+                                        </div>
+                                        <div class="col-6">
+                                            <h3 class="text-success">{{ time_entries|selectattr('status', 'equalto', 'active')|list|length }}</h3>
+                                            <small class="text-muted">Active Sessions</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Time Entries Table -->
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Task</th>
+                                    <th>Project</th>
+                                    <th>Start Time</th>
+                                    <th>Duration</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for entry in time_entries %}
+                                <tr>
+                                    <td>{{ entry.employee.full_name }}</td>
+                                    <td>{{ entry.task_description }}</td>
+                                    <td>
+                                        {% if entry.project %}
+                                            {{ entry.project.name }}
+                                        {% else %}
+                                            <span class="text-muted">No project</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ entry.start_time.strftime('%b %d, %H:%M') }}</td>
+                                    <td>
+                                        {% if entry.duration_hours %}
+                                            {{ "%.2f"|format(entry.duration_hours) }} hours
+                                        {% elif entry.status == 'active' %}
+                                            <span class="text-warning">Running...</span>
+                                        {% else %}
+                                            <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if entry.status == 'completed' else 'warning' if entry.status == 'active' else 'secondary' }}">
+                                            {{ entry.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if entry.status == 'active' and (current_user.id == entry.employee_id or current_user.role in ['admin', 'hr']) %}
+                                        <form method="POST" action="{{ url_for('time_tracking_stop', entry_id=entry.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger" title="Stop Tracking">
+                                                <i class="fas fa-stop"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-refresh for active timers
+{% if time_entries|selectattr('status', 'equalto', 'active')|list %}
+setTimeout(function() {
+    location.reload();
+}, 60000); // Refresh every minute
+{% endif %}
+</script>
+{% endblock %}

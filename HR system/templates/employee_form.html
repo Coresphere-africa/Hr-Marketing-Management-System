@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ action }} Employee</h1>
+<form method="post">
+  <div class="row">
+    <div class="col-md-6"><label class="form-label">Full Name</label><input name="full_name" class="form-control" value="{{ employee.full_name if employee else '' }}" required></div>
+    <div class="col-md-6"><label class="form-label">Phone</label><input name="phone" class="form-control" value="{{ employee.phone if employee else '' }}" required></div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-md-6"><label class="form-label">Email</label><input type="email" name="email" class="form-control" value="{{ employee.email if employee else '' }}" required></div>
+    <div class="col-md-6"><label class="form-label">ID Number</label><input name="id_number" class="form-control" value="{{ employee.id_number if employee else '' }}" required></div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-md-4"><label class="form-label">Role</label><select class="form-select" name="role" required><option>{{ employee.role if employee else 'Marketer' }}</option><option>Marketer</option><option>HR</option><option>Admin</option></select></div>
+    <div class="col-md-4"><label class="form-label">Region</label><input name="region" class="form-control" value="{{ employee.region if employee else '' }}" required></div>
+    <div class="col-md-4"><label class="form-label">Status</label><select class="form-select" name="status" required><option>{{ employee.status if employee else 'Active' }}</option><option>Active</option><option>Inactive</option></select></div>
+  </div>
+  <div class="row mt-2">
+    <div class="col-md-4"><label class="form-label">Employment Date</label><input type="date" name="employment_date" class="form-control" value="{{ employee.employment_date if employee else '' }}" required></div>
+    <div class="col-md-4"><label class="form-label">Contract Type</label><select class="form-select" name="contract_type" required><option>{{ employee.contract_type if employee else 'commission' }}</option><option>commission</option><option>salary</option><option>hybrid</option></select></div>
+    <div class="col-md-4"><label class="form-label">CV Upload (future)</label><input type="file" class="form-control" disabled></div>
+  </div>
+  <div class="mt-3"><button class="btn btn-primary" type="submit">{{ action }} Employee</button><a class="btn btn-secondary" href="{{ url_for('employees_list') }}">Cancel</a></div>
+</form>
+{% endblock %}

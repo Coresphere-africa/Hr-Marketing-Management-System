@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ 'Edit' if event else 'Add' }} Calendar Event</h2>
+    <a href="{{ url_for('calendar_view') }}" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> Back to Calendar
+    </a>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-body">
+          <form method="POST">
+            <div class="mb-3">
+              <label for="title" class="form-label">Event Title *</label>
+              <input type="text" class="form-control" id="title" name="title"
+                     value="{{ event.title if event else '' }}" required>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="start_time" class="form-label">Start Time *</label>
+                  <input type="datetime-local" class="form-control" id="start_time" name="start_time"
+                         value="{{ event.start_time.strftime('%Y-%m-%dT%H:%M') if event else '' }}" required>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="end_time" class="form-label">End Time *</label>
+                  <input type="datetime-local" class="form-control" id="end_time" name="end_time"
+                         value="{{ event.end_time.strftime('%Y-%m-%dT%H:%M') if event else '' }}" required>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label for="location" class="form-label">Location</label>
+              <input type="text" class="form-control" id="location" name="location"
+                     value="{{ event.location if event else '' }}">
+            </div>
+
+            <div class="mb-3">
+              <label for="event_type" class="form-label">Event Type</label>
+              <select class="form-select" id="event_type" name="event_type">
+                <option value="personal" {{ 'selected' if event and event.event_type == 'personal' }}>Personal</option>
+                <option value="meeting" {{ 'selected' if event and event.event_type == 'meeting' }}>Meeting</option>
+                <option value="visit" {{ 'selected' if event and event.event_type == 'visit' }}>Visit</option>
+                <option value="training" {{ 'selected' if event and event.event_type == 'training' }}>Training</option>
+                <option value="other" {{ 'selected' if event and event.event_type == 'other' }}>Other</option>
+              </select>
+            </div>
+
+            <div class="mb-3">
+              <label for="description" class="form-label">Description</label>
+              <textarea class="form-control" id="description" name="description" rows="3">{{ event.description if event else '' }}</textarea>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i> {{ 'Update' if event else 'Create' }} Event
+              </button>
+              <a href="{{ url_for('calendar_view') }}" class="btn btn-secondary">Cancel</a>
+              {% if event %}
+              <button type="button" class="btn btn-danger" onclick="confirmDelete()">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+              {% endif %}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if event %}
+<form id="deleteForm" method="POST" action="{{ url_for('calendar_event_delete', event_id=event.id) }}" style="display: none;">
+</form>
+{% endif %}
+
+<script>
+function confirmDelete() {
+  if (confirm('Are you sure you want to delete this event?')) {
+    document.getElementById('deleteForm').submit();
+  }
+}
+
+// Set default times if creating new event
+document.addEventListener('DOMContentLoaded', function() {
+  const startTimeInput = document.getElementById('start_time');
+  const endTimeInput = document.getElementById('end_time');
+
+  if (!startTimeInput.value) {
+    // Set start time to next hour
+    const now = new Date();
+    now.setHours(now.getHours() + 1, 0, 0, 0);
+    startTimeInput.value = now.toISOString().slice(0, 16);
+  }
+
+  if (!endTimeInput.value) {
+    // Set end time to 1 hour after start
+    const startTime = new Date(startTimeInput.value);
+    startTime.setHours(startTime.getHours() + 1);
+    endTimeInput.value = startTime.toISOString().slice(0, 16);
+  }
+
+  // Update end time when start time changes
+  startTimeInput.addEventListener('change', function() {
+    const startTime = new Date(this.value);
+    const endTime = new Date(startTime);
+    endTime.setHours(endTime.getHours() + 1);
+    endTimeInput.value = endTime.toISOString().slice(0, 16);
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}System Configuration{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">System Configuration</h3>
+                    <div class="card-tools">
+                        <button type="button" class="btn btn-sm btn-success" onclick="resetToDefaults()">
+                            <i class="fas fa-undo"></i> Reset to Defaults
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <form id="configForm" method="POST">
+                        <!-- General Settings -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">General Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="company_name">Company Name</label>
+                                            <input type="text" class="form-control" id="company_name" name="company_name" value="{{ config.company_name }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="company_email">Company Email</label>
+                                            <input type="email" class="form-control" id="company_email" name="company_email" value="{{ config.company_email }}">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="timezone">Timezone</label>
+                                            <select class="form-control" id="timezone" name="timezone">
+                                                <option value="UTC" {% if config.timezone == 'UTC' %}selected{% endif %}>UTC</option>
+                                                <option value="America/New_York" {% if config.timezone == 'America/New_York' %}selected{% endif %}>Eastern Time</option>
+                                                <option value="America/Chicago" {% if config.timezone == 'America/Chicago' %}selected{% endif %}>Central Time</option>
+                                                <option value="America/Denver" {% if config.timezone == 'America/Denver' %}selected{% endif %}>Mountain Time</option>
+                                                <option value="America/Los_Angeles" {% if config.timezone == 'America/Los_Angeles' %}selected{% endif %}>Pacific Time</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="date_format">Date Format</label>
+                                            <select class="form-control" id="date_format" name="date_format">
+                                                <option value="MM/DD/YYYY" {% if config.date_format == 'MM/DD/YYYY' %}selected{% endif %}>MM/DD/YYYY</option>
+                                                <option value="DD/MM/YYYY" {% if config.date_format == 'DD/MM/YYYY' %}selected{% endif %}>DD/MM/YYYY</option>
+                                                <option value="YYYY-MM-DD" {% if config.date_format == 'YYYY-MM-DD' %}selected{% endif %}>YYYY-MM-DD</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Security Settings -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Security Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="session_timeout">Session Timeout (minutes)</label>
+                                            <input type="number" class="form-control" id="session_timeout" name="session_timeout" value="{{ config.session_timeout }}" min="15" max="480">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="password_min_length">Minimum Password Length</label>
+                                            <input type="number" class="form-control" id="password_min_length" name="password_min_length" value="{{ config.password_min_length }}" min="6" max="32">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="max_login_attempts">Max Login Attempts</label>
+                                            <input type="number" class="form-control" id="max_login_attempts" name="max_login_attempts" value="{{ config.max_login_attempts }}" min="3" max="10">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="two_factor_required">Two-Factor Authentication</label>
+                                            <select class="form-control" id="two_factor_required" name="two_factor_required">
+                                                <option value="false" {% if not config.two_factor_required %}selected{% endif %}>Optional</option>
+                                                <option value="true" {% if config.two_factor_required %}selected{% endif %}>Required</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Email Settings -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Email Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="smtp_server">SMTP Server</label>
+                                            <input type="text" class="form-control" id="smtp_server" name="smtp_server" value="{{ config.smtp_server }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="smtp_port">SMTP Port</label>
+                                            <input type="number" class="form-control" id="smtp_port" name="smtp_port" value="{{ config.smtp_port }}">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="smtp_username">SMTP Username</label>
+                                            <input type="text" class="form-control" id="smtp_username" name="smtp_username" value="{{ config.smtp_username }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="smtp_use_tls">Use TLS</label>
+                                            <select class="form-control" id="smtp_use_tls" name="smtp_use_tls">
+                                                <option value="true" {% if config.smtp_use_tls %}selected{% endif %}>Yes</option>
+                                                <option value="false" {% if not config.smtp_use_tls %}selected{% endif %}>No</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Feature Toggles -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Feature Toggles</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="performance_management_enabled" name="performance_management_enabled" {% if config.performance_management_enabled %}checked{% endif %}>
+                                            <label class="form-check-label" for="performance_management_enabled">
+                                                Performance Management
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="expense_management_enabled" name="expense_management_enabled" {% if config.expense_management_enabled %}checked{% endif %}>
+                                            <label class="form-check-label" for="expense_management_enabled">
+                                                Expense Management
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="time_tracking_enabled" name="time_tracking_enabled" {% if config.time_tracking_enabled %}checked{% endif %}>
+                                            <label class="form-check-label" for="time_tracking_enabled">
+                                                Time Tracking
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row mt-3">
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="recruitment_enabled" name="recruitment_enabled" {% if config.recruitment_enabled %}checked{% endif %}>
+                                            <label class="form-check-label" for="recruitment_enabled">
+                                                Recruitment Module
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="inventory_enabled" name="inventory_enabled" {% if config.inventory_enabled %}checked{% endif %}>
+                                            <label class="form-check-label" for="inventory_enabled">
+                                                Inventory Tracking
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="customer_insights_enabled" name="customer_insights_enabled" {% if config.customer_insights_enabled %}checked{% endif %}>
+                                            <label class="form-check-label" for="customer_insights_enabled">
+                                                Customer Insights
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Approval Settings -->
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Approval Settings</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="expense_approval_threshold">Expense Approval Threshold ($)</label>
+                                            <input type="number" class="form-control" id="expense_approval_threshold" name="expense_approval_threshold" value="{{ config.expense_approval_threshold }}" min="0" step="0.01">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="leave_approval_required">Leave Approval Required</label>
+                                            <select class="form-control" id="leave_approval_required" name="leave_approval_required">
+                                                <option value="true" {% if config.leave_approval_required %}selected{% endif %}>Yes</option>
+                                                <option value="false" {% if not config.leave_approval_required %}selected{% endif %}>No</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">Save Configuration</button>
+                            <button type="button" class="btn btn-secondary" onclick="location.reload()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function resetToDefaults() {
+    if (confirm('Are you sure you want to reset all settings to default values? This action cannot be undone.')) {
+        fetch('/api/config/reset', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error resetting configuration');
+            }
+        });
+    }
+}
+
+document.getElementById('configForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const config = {};
+
+    for (let [key, value] of formData.entries()) {
+        // Convert checkbox values
+        if (value === 'on') {
+            config[key] = true;
+        } else if (value === 'true') {
+            config[key] = true;
+        } else if (value === 'false') {
+            config[key] = false;
+        } else {
+            config[key] = value;
+        }
+    }
+
+    fetch('/api/config/update', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(config)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Configuration saved successfully!');
+        } else {
+            alert('Error saving configuration');
+        }
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}Give Feedback{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Give Feedback for {{ employee.full_name }}</h3>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="form-group">
+                            <label for="relationship_type">Your Relationship to this Person *</label>
+                            <select class="form-control" id="relationship_type" name="relationship_type" required>
+                                <option value="supervisor">Supervisor/Manager</option>
+                                <option value="peer">Peer/Colleague</option>
+                                <option value="subordinate">Direct Report</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="communication_rating">Communication Skills (1-5)</label>
+                                    <select class="form-control" id="communication_rating" name="communication_rating">
+                                        <option value="">Select Rating</option>
+                                        <option value="1">1 - Needs Improvement</option>
+                                        <option value="2">2 - Below Average</option>
+                                        <option value="3">3 - Average</option>
+                                        <option value="4">4 - Above Average</option>
+                                        <option value="5">5 - Excellent</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="teamwork_rating">Teamwork/Collaboration (1-5)</label>
+                                    <select class="form-control" id="teamwork_rating" name="teamwork_rating">
+                                        <option value="">Select Rating</option>
+                                        <option value="1">1 - Needs Improvement</option>
+                                        <option value="2">2 - Below Average</option>
+                                        <option value="3">3 - Average</option>
+                                        <option value="4">4 - Above Average</option>
+                                        <option value="5">5 - Excellent</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="leadership_rating">Leadership (1-5)</label>
+                                    <select class="form-control" id="leadership_rating" name="leadership_rating">
+                                        <option value="">Select Rating</option>
+                                        <option value="1">1 - Needs Improvement</option>
+                                        <option value="2">2 - Below Average</option>
+                                        <option value="3">3 - Average</option>
+                                        <option value="4">4 - Above Average</option>
+                                        <option value="5">5 - Excellent</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="technical_skills_rating">Technical Skills (1-5)</label>
+                                    <select class="form-control" id="technical_skills_rating" name="technical_skills_rating">
+                                        <option value="">Select Rating</option>
+                                        <option value="1">1 - Needs Improvement</option>
+                                        <option value="2">2 - Below Average</option>
+                                        <option value="3">3 - Average</option>
+                                        <option value="4">4 - Above Average</option>
+                                        <option value="5">5 - Excellent</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="strengths">Strengths</label>
+                            <textarea class="form-control" id="strengths" name="strengths" rows="3" placeholder="What are this person's key strengths?"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="areas_for_improvement">Areas for Improvement</label>
+                            <textarea class="form-control" id="areas_for_improvement" name="areas_for_improvement" rows="3" placeholder="What areas could this person improve in?"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="comments">Additional Comments</label>
+                            <textarea class="form-control" id="comments" name="comments" rows="3" placeholder="Any other feedback or suggestions?"></textarea>
+                        </div>
+
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="is_anonymous" name="is_anonymous" value="true">
+                            <label class="form-check-label" for="is_anonymous">
+                                Submit anonymously
+                            </label>
+                        </div>
+
+                        <div class="form-group mt-3">
+                            <button type="submit" class="btn btn-primary">Submit Feedback</button>
+                            <a href="{{ url_for('performance_feedback') }}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

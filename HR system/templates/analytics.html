@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Analytics{% endblock %}
+
+{% block head %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Advanced Analytics Dashboard</h3>
+                    <div class="card-tools">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-toggle="dropdown">
+                                <i class="fas fa-download"></i> Export
+                            </button>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="{{ url_for('export_analytics', format='pdf') }}">
+                                    <i class="fas fa-file-pdf"></i> PDF Report
+                                </a>
+                                <a class="dropdown-item" href="{{ url_for('export_analytics', format='csv') }}">
+                                    <i class="fas fa-file-csv"></i> CSV Data
+                                </a>
+                                <a class="dropdown-item" href="{{ url_for('export_analytics', format='excel') }}">
+                                    <i class="fas fa-file-excel"></i> Excel Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Key Metrics Row -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Employees</h5>
+                                    <h2>{{ analytics.total_employees }}</h2>
+                                    <small>+{{ analytics.new_employees_this_month }} this month</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h5 class="card-title">Active Projects</h5>
+                                    <h2>{{ analytics.active_projects }}</h2>
+                                    <small>{{ analytics.completed_projects }} completed</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <h5 class="card-title">Pending Expenses</h5>
+                                    <h2>${{ analytics.pending_expenses|round(0) }}</h2>
+                                    <small>{{ analytics.expense_approvals_pending }} pending approvals</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h5 class="card-title">Open Positions</h5>
+                                    <h2>{{ analytics.open_positions }}</h2>
+                                    <small>{{ analytics.applications_this_month }} applications</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Employee Distribution by Department</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="departmentChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Monthly Expenses Trend</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="expensesChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Time Tracking Summary</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="timeTrackingChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Performance Ratings Distribution</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="performanceChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detailed Reports Section -->
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Detailed Reports</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <h6>Employee Reports</h6>
+                                            <ul class="list-unstyled">
+                                                <li><a href="{{ url_for('employee_report') }}">Employee Directory</a></li>
+                                                <li><a href="{{ url_for('attendance_report') }}">Attendance Summary</a></li>
+                                                <li><a href="{{ url_for('performance_report') }}">Performance Reviews</a></li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6>Financial Reports</h6>
+                                            <ul class="list-unstyled">
+                                                <li><a href="{{ url_for('expense_report') }}">Expense Analysis</a></li>
+                                                <li><a href="{{ url_for('payroll_report') }}">Payroll Summary</a></li>
+                                                <li><a href="{{ url_for('budget_report') }}">Budget vs Actual</a></li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6>Operational Reports</h6>
+                                            <ul class="list-unstyled">
+                                                <li><a href="{{ url_for('recruitment_report') }}">Recruitment Pipeline</a></li>
+                                                <li><a href="{{ url_for('training_report') }}">Training Completion</a></li>
+                                                <li><a href="{{ url_for('audit_report') }}">System Audit Log</a></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Department Distribution Chart
+const departmentCtx = document.getElementById('departmentChart').getContext('2d');
+new Chart(departmentCtx, {
+    type: 'doughnut',
+    data: {
+        labels: {{ analytics.department_labels|tojson }},
+        datasets: [{
+            data: {{ analytics.department_data|tojson }},
+            backgroundColor: [
+                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0',
+                '#9966FF', '#FF9F40', '#FF6384', '#C9CBCF'
+            ]
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+
+// Monthly Expenses Chart
+const expensesCtx = document.getElementById('expensesChart').getContext('2d');
+new Chart(expensesCtx, {
+    type: 'line',
+    data: {
+        labels: {{ analytics.expense_months|tojson }},
+        datasets: [{
+            label: 'Monthly Expenses',
+            data: {{ analytics.expense_amounts|tojson }},
+            borderColor: '#FF6384',
+            backgroundColor: 'rgba(255, 99, 132, 0.2)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true,
+                ticks: {
+                    callback: function(value) {
+                        return '$' + value.toLocaleString();
+                    }
+                }
+            }
+        }
+    }
+});
+
+// Time Tracking Chart
+const timeCtx = document.getElementById('timeTrackingChart').getContext('2d');
+new Chart(timeCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ analytics.time_labels|tojson }},
+        datasets: [{
+            label: 'Hours Logged',
+            data: {{ analytics.time_data|tojson }},
+            backgroundColor: '#36A2EB'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Performance Ratings Chart
+const performanceCtx = document.getElementById('performanceChart').getContext('2d');
+new Chart(performanceCtx, {
+    type: 'radar',
+    data: {
+        labels: ['Communication', 'Technical Skills', 'Leadership', 'Teamwork', 'Problem Solving'],
+        datasets: [{
+            label: 'Average Ratings',
+            data: {{ analytics.performance_data|tojson }},
+            borderColor: '#FFCE56',
+            backgroundColor: 'rgba(255, 206, 86, 0.2)'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            r: {
+                beginAtZero: true,
+                max: 5
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

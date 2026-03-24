@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}Performance Goals{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Performance Goals</h3>
+                    <div class="card-tools">
+                        <a href="{{ url_for('performance_goal_add') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Add Goal
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Title</th>
+                                    <th>Category</th>
+                                    <th>Target</th>
+                                    <th>Current</th>
+                                    <th>Progress</th>
+                                    <th>Status</th>
+                                    <th>Priority</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for goal in goals %}
+                                <tr>
+                                    <td>{{ goal.employee.full_name }}</td>
+                                    <td>{{ goal.title }}</td>
+                                    <td>{{ goal.category|title }}</td>
+                                    <td>{{ goal.target_value }} {{ goal.unit }}</td>
+                                    <td>{{ goal.current_value }} {{ goal.unit }}</td>
+                                    <td>
+                                        {% if goal.target_value > 0 %}
+                                            {% set progress = (goal.current_value / goal.target_value * 100)|round %}
+                                            <div class="progress">
+                                                <div class="progress-bar" role="progressbar" style="width: {{ progress }}%" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100">{{ progress }}%</div>
+                                            </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if goal.status == 'completed' else 'warning' if goal.status == 'active' else 'secondary' }}">
+                                            {{ goal.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ 'danger' if goal.priority == 'high' else 'warning' if goal.priority == 'medium' else 'info' }}">
+                                            {{ goal.priority|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('performance_goal_edit', goal_id=goal.id) }}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% if current_user.role in ['admin', 'hr'] %}
+                                        <form method="POST" action="{{ url_for('performance_goal_delete', goal_id=goal.id) }}" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Interview Management</h3>
+                    <div class="card-tools">
+                        <a href="{{ url_for('add_interview') }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-plus"></i> Schedule Interview
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if interviews %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Candidate</th>
+                                    <th>Job Position</th>
+                                    <th>Interview Date</th>
+                                    <th>Time</th>
+                                    <th>Type</th>
+                                    <th>Interviewer</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for interview in interviews %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ interview.application.applicant_name }}</strong><br>
+                                        <small class="text-muted">{{ interview.application.email }}</small>
+                                    </td>
+                                    <td>{{ interview.application.job_posting.title }}</td>
+                                    <td>{{ interview.scheduled_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ interview.scheduled_time.strftime('%H:%M') }}</td>
+                                    <td>
+                                        <span class="badge badge-info">{{ interview.interview_type.title() }}</span>
+                                    </td>
+                                    <td>{{ interview.interviewer_name }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if interview.status == 'completed' else 'warning' if interview.status == 'scheduled' else 'danger' if interview.status == 'cancelled' else 'secondary' }}">
+                                            {{ interview.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('view_interview', interview_id=interview.id) }}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                            {% if interview.status == 'scheduled' %}
+                                            <a href="{{ url_for('edit_interview', interview_id=interview.id) }}" class="btn btn-sm btn-warning">
+                                                <i class="fas fa-edit"></i> Edit
+                                            </a>
+                                            <button class="btn btn-sm btn-success" onclick="updateStatus({{ interview.id }}, 'completed')">
+                                                <i class="fas fa-check"></i> Complete
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="updateStatus({{ interview.id }}, 'cancelled')">
+                                                <i class="fas fa-times"></i> Cancel
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-alt fa-3x text-muted mb-3"></i>
+                        <h4>No Interviews Scheduled</h4>
+                        <p class="text-muted">Schedule interviews for job applications to get started.</p>
+                        <a href="{{ url_for('add_interview') }}" class="btn btn-primary">Schedule First Interview</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateStatus(interviewId, status) {
+    const action = status === 'completed' ? 'mark as completed' : 'cancel';
+    if (confirm(`Are you sure you want to ${action} this interview?`)) {
+        fetch(`/api/interviews/${interviewId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error updating interview status');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

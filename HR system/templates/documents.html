@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Document Management</h2>
+    <a href="{{ url_for('document_upload') }}" class="btn btn-primary">
+      <i class="fas fa-upload"></i> Upload Document
+    </a>
+  </div>
+
+  <!-- Search and Filter Section -->
+  <div class="card mb-4">
+    <div class="card-body">
+      <form method="GET" class="row g-3">
+        <div class="col-md-3">
+          <input type="text" name="search" class="form-control" placeholder="Search documents..."
+                 value="{{ request.args.get('search', '') }}">
+        </div>
+        <div class="col-md-2">
+          <select name="category" class="form-select">
+            <option value="">All Categories</option>
+            <option value="contracts" {{ 'selected' if request.args.get('category') == 'contracts' }}>Contracts</option>
+            <option value="photos" {{ 'selected' if request.args.get('category') == 'photos' }}>Photos</option>
+            <option value="reports" {{ 'selected' if request.args.get('category') == 'reports' }}>Reports</option>
+            <option value="training" {{ 'selected' if request.args.get('category') == 'training' }}>Training</option>
+            <option value="expenses" {{ 'selected' if request.args.get('category') == 'expenses' }}>Expenses</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <select name="employee_id" class="form-select">
+            <option value="">All Employees</option>
+            {% for employee in employees %}
+            <option value="{{ employee.id }}" {{ 'selected' if request.args.get('employee_id') == employee.id|string }}>
+              {{ employee.full_name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <button type="submit" class="btn btn-outline-primary me-2">
+            <i class="fas fa-search"></i> Search
+          </button>
+          <a href="{{ url_for('documents_list') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-times"></i> Clear
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Documents Table -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Filename</th>
+              <th>Category</th>
+              <th>Type</th>
+              <th>Employee</th>
+              <th>Uploaded By</th>
+              <th>Uploaded</th>
+              <th>Size</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for document in documents.items %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  {% if document.file_type == 'img' %}
+                  <i class="fas fa-image text-success me-2"></i>
+                  {% elif document.file_type == 'pdf' %}
+                  <i class="fas fa-file-pdf text-danger me-2"></i>
+                  {% elif document.file_type == 'doc' %}
+                  <i class="fas fa-file-word text-primary me-2"></i>
+                  {% elif document.file_type == 'xls' %}
+                  <i class="fas fa-file-excel text-success me-2"></i>
+                  {% else %}
+                  <i class="fas fa-file text-muted me-2"></i>
+                  {% endif %}
+                  <div>
+                    <strong>{{ document.original_filename }}</strong>
+                    {% if document.description %}
+                    <br><small class="text-muted">{{ document.description[:50] }}{% if document.description|length > 50 %}...{% endif %}</small>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge bg-secondary">{{ document.category.title() }}</span>
+                {% if document.is_public %}
+                <br><small class="text-success"><i class="fas fa-globe"></i> Public</small>
+                {% endif %}
+              </td>
+              <td>{{ document.file_type.upper() }}</td>
+              <td>{{ document.employee.full_name if document.employee else 'N/A' }}</td>
+              <td>{{ document.uploader.username }}</td>
+              <td>{{ document.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+              <td>
+                {% if document.file_path and os.path.exists(document.file_path) %}
+                  {{ "%.1f"|format(os.path.getsize(document.file_path) / 1024) }} KB
+                {% else %}
+                  <span class="text-danger">File missing</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="btn-group" role="group">
+                  <a href="{{ url_for('document_download', document_id=document.id) }}"
+                     class="btn btn-sm btn-outline-primary" title="Download">
+                    <i class="fas fa-download"></i>
+                  </a>
+                  {% if g.user.role in ['admin', 'hr'] or document.uploaded_by == g.user.id %}
+                  <form method="POST" action="{{ url_for('document_delete', document_id=document.id) }}"
+                        style="display: inline;" onsubmit="return confirm('Delete this document?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                      <i class="fas fa-trash"></i>
+                    </button>
+                  </form>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="8" class="text-center">No documents found</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination -->
+      {% if documents.has_prev or documents.has_next %}
+      <nav aria-label="Document pagination" class="mt-3">
+        <ul class="pagination justify-content-center">
+          {% if documents.has_prev %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('documents_list', page=documents.prev_num, search=request.args.get('search', ''), category=request.args.get('category', ''), employee_id=request.args.get('employee_id', '')) }}">Previous</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">Previous</span>
+          </li>
+          {% endif %}
+
+          {% for page_num in documents.iter_pages() %}
+          {% if page_num %}
+          <li class="page-item {{ 'active' if page_num == documents.page else '' }}">
+            <a class="page-link" href="{{ url_for('documents_list', page=page_num, search=request.args.get('search', ''), category=request.args.get('category', ''), employee_id=request.args.get('employee_id', '')) }}">{{ page_num }}</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">...</span>
+          </li>
+          {% endif %}
+          {% endfor %}
+
+          {% if documents.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('documents_list', page=documents.next_num, search=request.args.get('search', ''), category=request.args.get('category', ''), employee_id=request.args.get('employee_id', '')) }}">Next</a>
+          </li>
+          {% else %}
+          <li class="page-item disabled">
+            <span class="page-link">Next</span>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

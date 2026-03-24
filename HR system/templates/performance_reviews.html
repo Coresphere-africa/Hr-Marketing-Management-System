@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Performance Reviews{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Performance Reviews</h3>
+                    <div class="card-tools">
+                        {% if current_user.role in ['admin', 'hr', 'supervisor'] %}
+                        <a href="{{ url_for('performance_review_add') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Add Review
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Reviewer</th>
+                                    <th>Review Type</th>
+                                    <th>Period</th>
+                                    <th>Rating</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for review in reviews %}
+                                <tr>
+                                    <td>{{ review.employee.full_name }}</td>
+                                    <td>{{ review.reviewer.username }}</td>
+                                    <td>{{ review.review_type|title }}</td>
+                                    <td>{{ review.review_period_start.strftime('%b %d') }} - {{ review.review_period_end.strftime('%b %d, %Y') }}</td>
+                                    <td>
+                                        {% if review.overall_rating %}
+                                            <span class="badge badge-info">{{ review.overall_rating }}/5</span>
+                                        {% else %}
+                                            <span class="text-muted">Not rated</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if review.status == 'reviewed' else 'warning' if review.status == 'submitted' else 'secondary' }}">
+                                            {{ review.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('performance_review_edit', review_id=review.id) }}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

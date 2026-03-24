@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Calendar Integration Settings</h2>
+    <a href="{{ url_for('calendar_view') }}" class="btn btn-primary">
+      <i class="fas fa-calendar"></i> View Calendar
+    </a>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Google Calendar Settings</h5>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="{{ url_for('calendar_settings_update') }}">
+            <div class="mb-3">
+              <label for="google_calendar_id" class="form-label">Google Calendar ID</label>
+              <input type="text" class="form-control" id="google_calendar_id" name="google_calendar_id"
+                     value="{{ settings.google_calendar_id if settings else '' }}"
+                     placeholder="Enter your Google Calendar ID">
+              <div class="form-text">
+                You can find your calendar ID in Google Calendar settings under "Integrate calendar"
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="sync_enabled" name="sync_enabled"
+                       {{ 'checked' if settings and settings.sync_enabled }}>
+                <label class="form-check-label" for="sync_enabled">
+                  Enable automatic sync with Google Calendar
+                </label>
+              </div>
+              <div class="form-text">
+                When enabled, meetings and visits will be automatically synced to your Google Calendar
+              </div>
+            </div>
+
+            {% if settings and settings.last_sync %}
+            <div class="mb-3">
+              <label class="form-label">Last Sync</label>
+              <p class="form-control-plaintext">{{ settings.last_sync.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Quick Actions</h5>
+        </div>
+        <div class="card-body">
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('calendar_sync') }}" class="btn btn-outline-primary">
+              <i class="fas fa-sync"></i> Sync Now
+            </a>
+            <a href="{{ url_for('calendar_event_add') }}" class="btn btn-outline-success">
+              <i class="fas fa-plus"></i> Add Event
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-3">
+        <div class="card-header">
+          <h5 class="card-title mb-0">Integration Status</h5>
+        </div>
+        <div class="card-body">
+          <div class="mb-2">
+            <span class="badge bg-{{ 'success' if settings and settings.sync_enabled else 'secondary' }}">
+              <i class="fas fa-{{ 'check' if settings and settings.sync_enabled else 'times' }}"></i>
+              Sync {{ 'Enabled' if settings and settings.sync_enabled else 'Disabled' }}
+            </span>
+          </div>
+          <div class="mb-2">
+            <span class="badge bg-{{ 'success' if settings and settings.google_calendar_id else 'warning' }}">
+              <i class="fas fa-{{ 'check' if settings and settings.google_calendar_id else 'exclamation-triangle' }}"></i>
+              Calendar {{ 'Connected' if settings and settings.google_calendar_id else 'Not Connected' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

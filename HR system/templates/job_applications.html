@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Job Applications{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Job Applications</h3>
+                    <div class="card-tools">
+                        <a href="{{ url_for('job_postings') }}" class="btn btn-sm btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Back to Job Postings
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Applicant</th>
+                                    <th>Job Title</th>
+                                    <th>Applied Date</th>
+                                    <th>Status</th>
+                                    <th>Resume</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for application in applications %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ application.applicant_name }}</strong><br>
+                                        <small class="text-muted">{{ application.email }}</small>
+                                    </td>
+                                    <td>{{ application.job_posting.title }}</td>
+                                    <td>{{ application.applied_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if application.status == 'accepted' else 'warning' if application.status == 'under_review' else 'danger' if application.status == 'rejected' else 'secondary' }}">
+                                            {{ application.status.replace('_', ' ').title() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if application.resume_filename %}
+                                        <a href="{{ url_for('download_resume', application_id=application.id) }}" class="btn btn-sm btn-info">
+                                            <i class="fas fa-download"></i> Download
+                                        </a>
+                                        {% else %}
+                                        <span class="text-muted">No resume</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <a href="{{ url_for('view_application', application_id=application.id) }}" class="btn btn-sm btn-primary">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                            {% if application.status == 'pending' %}
+                                            <button class="btn btn-sm btn-success" onclick="updateStatus({{ application.id }}, 'accepted')">
+                                                <i class="fas fa-check"></i> Accept
+                                            </button>
+                                            <button class="btn btn-sm btn-danger" onclick="updateStatus({{ application.id }}, 'rejected')">
+                                                <i class="fas fa-times"></i> Reject
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <h4>No Applications Yet</h4>
+                        <p class="text-muted">Applications will appear here once candidates apply for jobs.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateStatus(applicationId, status) {
+    if (confirm(`Are you sure you want to ${status} this application?`)) {
+        fetch(`/api/applications/${applicationId}/status`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error updating application status');
+            }
+        });
+    }
+}
+</script>
+{% endblock %}

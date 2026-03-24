@@ -1,0 +1,322 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Insights{% endblock %}
+
+{% block head %}
+{{ super() }}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Customer Insights & Analytics</h3>
+                    <div class="card-tools">
+                        <a href="{{ url_for('add_customer') }}" class="btn btn-sm btn-primary">
+                            <i class="fas fa-plus"></i> Add Customer
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Customer Metrics -->
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h5 class="card-title">Total Customers</h5>
+                                    <h2>{{ insights.total_customers }}</h2>
+                                    <small>+{{ insights.new_customers_this_month }} this month</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-success text-white">
+                                <div class="card-body">
+                                    <h5 class="card-title">Active Customers</h5>
+                                    <h2>{{ insights.active_customers }}</h2>
+                                    <small>{{ "%.1f"|format(insights.customer_retention_rate) }}% retention</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-warning text-white">
+                                <div class="card-body">
+                                    <h5 class="card-title">Avg. Interactions</h5>
+                                    <h2>{{ "%.1f"|format(insights.avg_interactions_per_customer) }}</h2>
+                                    <small>per customer</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h5 class="card-title">Revenue Impact</h5>
+                                    <h2>${{ insights.total_revenue_impact|round(0) }}</h2>
+                                    <small>from customers</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer List -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Customer Directory</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if customers %}
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Name</th>
+                                                    <th>Company</th>
+                                                    <th>Email</th>
+                                                    <th>Phone</th>
+                                                    <th>Status</th>
+                                                    <th>Last Contact</th>
+                                                    <th>Interactions</th>
+                                                    <th>Actions</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for customer in customers %}
+                                                <tr>
+                                                    <td>
+                                                        <strong>{{ customer.name }}</strong>
+                                                    </td>
+                                                    <td>{{ customer.company or 'N/A' }}</td>
+                                                    <td>{{ customer.email }}</td>
+                                                    <td>{{ customer.phone or 'N/A' }}</td>
+                                                    <td>
+                                                        <span class="badge badge-{{ 'success' if customer.status == 'active' else 'warning' if customer.status == 'prospect' else 'secondary' }}">
+                                                            {{ customer.status.title() }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ customer.last_contact.strftime('%Y-%m-%d') if customer.last_contact else 'Never' }}</td>
+                                                    <td>{{ customer.interactions|length }}</td>
+                                                    <td>
+                                                        <div class="btn-group">
+                                                            <a href="{{ url_for('view_customer', customer_id=customer.id) }}" class="btn btn-sm btn-primary">
+                                                                <i class="fas fa-eye"></i> View
+                                                            </a>
+                                                            <a href="{{ url_for('edit_customer', customer_id=customer.id) }}" class="btn btn-sm btn-warning">
+                                                                <i class="fas fa-edit"></i> Edit
+                                                            </a>
+                                                            <button class="btn btn-sm btn-info" onclick="addInteraction({{ customer.id }})">
+                                                                <i class="fas fa-plus"></i> Add Note
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <div class="text-center py-5">
+                                        <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                                        <h4>No Customers Yet</h4>
+                                        <p class="text-muted">Add your first customer to start tracking interactions and insights.</p>
+                                        <a href="{{ url_for('add_customer') }}" class="btn btn-primary">Add Customer</a>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Customer Analytics Charts -->
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Customer Status Distribution</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="customerStatusChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Customer Acquisition Trend</h5>
+                                </div>
+                                <div class="card-body">
+                                    <canvas id="customerAcquisitionChart" width="400" height="300"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Interactions -->
+                    <div class="row mt-4">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h5 class="card-title">Recent Customer Interactions</h5>
+                                </div>
+                                <div class="card-body">
+                                    {% if recent_interactions %}
+                                    <div class="timeline">
+                                        {% for interaction in recent_interactions %}
+                                        <div class="timeline-item">
+                                            <div class="timeline-marker bg-primary"></div>
+                                            <div class="timeline-content">
+                                                <h6 class="timeline-title">{{ interaction.customer.name }} - {{ interaction.interaction_type.title() }}</h6>
+                                                <p class="timeline-text">{{ interaction.notes }}</p>
+                                                <small class="text-muted">{{ interaction.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <div class="text-center py-3">
+                                        <p class="text-muted">No recent interactions to display.</p>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Interaction Modal -->
+<div class="modal fade" id="addInteractionModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Customer Interaction</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="addInteractionForm">
+                    <input type="hidden" id="interactionCustomerId">
+                    <div class="form-group">
+                        <label for="interactionType">Interaction Type *</label>
+                        <select class="form-control" id="interactionType" required>
+                            <option value="call">Phone Call</option>
+                            <option value="email">Email</option>
+                            <option value="meeting">Meeting</option>
+                            <option value="demo">Product Demo</option>
+                            <option value="support">Support Request</option>
+                            <option value="feedback">Feedback</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="interactionNotes">Notes *</label>
+                        <textarea class="form-control" id="interactionNotes" rows="4" required placeholder="Describe the interaction..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="followUpDate">Follow-up Date</label>
+                        <input type="date" class="form-control" id="followUpDate">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="saveInteraction()">Save Interaction</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Customer Status Chart
+const statusCtx = document.getElementById('customerStatusChart').getContext('2d');
+new Chart(statusCtx, {
+    type: 'pie',
+    data: {
+        labels: {{ insights.status_labels|tojson }},
+        datasets: [{
+            data: {{ insights.status_data|tojson }},
+            backgroundColor: ['#28a745', '#ffc107', '#6c757d', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom',
+            }
+        }
+    }
+});
+
+// Customer Acquisition Chart
+const acquisitionCtx = document.getElementById('customerAcquisitionChart').getContext('2d');
+new Chart(acquisitionCtx, {
+    type: 'line',
+    data: {
+        labels: {{ insights.acquisition_months|tojson }},
+        datasets: [{
+            label: 'New Customers',
+            data: {{ insights.acquisition_data|tojson }},
+            borderColor: '#007bff',
+            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+            tension: 0.1
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+function addInteraction(customerId) {
+    document.getElementById('interactionCustomerId').value = customerId;
+    $('#addInteractionModal').modal('show');
+}
+
+function saveInteraction() {
+    const customerId = document.getElementById('interactionCustomerId').value;
+    const interactionType = document.getElementById('interactionType').value;
+    const notes = document.getElementById('interactionNotes').value;
+    const followUpDate = document.getElementById('followUpDate').value;
+
+    if (!interactionType || !notes) {
+        alert('Please fill in all required fields');
+        return;
+    }
+
+    fetch('/api/customers/interactions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            customer_id: customerId,
+            interaction_type: interactionType,
+            notes: notes,
+            follow_up_date: followUpDate || null
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            $('#addInteractionModal').modal('hide');
+            location.reload();
+        } else {
+            alert('Error saving interaction');
+        }
+    });
+}
+</script>
+{% endblock %}

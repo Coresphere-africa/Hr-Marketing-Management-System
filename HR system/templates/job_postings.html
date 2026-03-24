@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Job Postings{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Job Postings</h3>
+                    <div class="card-tools">
+                        {% if current_user.role in ['admin', 'hr'] %}
+                        <a href="{{ url_for('job_posting_add') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-plus"></i> Add Job Posting
+                        </a>
+                        {% endif %}
+                        <a href="{{ url_for('job_applications') }}" class="btn btn-info btn-sm">
+                            <i class="fas fa-users"></i> Applications
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Department</th>
+                                    <th>Location</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Applications</th>
+                                    <th>Deadline</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for job in jobs %}
+                                <tr>
+                                    <td>{{ job.title }}</td>
+                                    <td>{{ job.department|title }}</td>
+                                    <td>{{ job.location or 'Remote' }}</td>
+                                    <td>{{ job.employment_type|title }}</td>
+                                    <td>
+                                        <span class="badge badge-{{ 'success' if job.status == 'published' else 'warning' if job.status == 'draft' else 'secondary' }}">
+                                            {{ job.status|title }}
+                                        </span>
+                                    </td>
+                                    <td>{{ job.applications|length }}</td>
+                                    <td>{{ job.application_deadline.strftime('%b %d, %Y') if job.application_deadline else 'No deadline' }}</td>
+                                    <td>
+                                        {% if current_user.role in ['admin', 'hr'] %}
+                                        <a href="{{ url_for('job_posting_edit', job_id=job.id) }}" class="btn btn-sm btn-warning">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        {% endif %}
+                                        {% if job.status == 'published' %}
+                                        <a href="{{ url_for('job_apply', job_id=job.id) }}" class="btn btn-sm btn-success">
+                                            <i class="fas fa-user-plus"></i> Apply
+                                        </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
